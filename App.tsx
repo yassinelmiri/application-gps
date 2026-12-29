@@ -27,20 +27,27 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
-      const raw = await SecureStore.getItemAsync("traksyla_gps_settings");
-      if (raw) {
-        const s = JSON.parse(raw) as Settings;
-        setApiUrl(s.apiUrl); setImei(s.imei); setToken(s.token);
-        setInterval(String(s.sendIntervalSeconds ?? 15));
-        setFuelPct(s.fuelLevelPct == null ? "" : String(s.fuelLevelPct));
-        setFuelLiters(s.fuelLiters == null ? "" : String(s.fuelLiters));
-        setOdometer(s.odometerKm == null ? "" : String(s.odometerKm));
+      try {
+        const raw = await SecureStore.getItemAsync("traksyla_gps_settings");
+        if (raw) {
+          const saved = JSON.parse(raw) as Partial<Settings>;
+          setApiUrl(typeof saved.apiUrl === "string" ? saved.apiUrl : DEFAULT_API);
+          setImei(typeof saved.imei === "string" ? saved.imei : "");
+          setToken(typeof saved.token === "string" ? saved.token : "");
+          setInterval(String(saved.sendIntervalSeconds ?? 15));
+          setFuelPct(saved.fuelLevelPct == null ? "" : String(saved.fuelLevelPct));
+          setFuelLiters(saved.fuelLiters == null ? "" : String(saved.fuelLiters));
+          setOdometer(saved.odometerKm == null ? "" : String(saved.odometerKm));
+        }
+        setTracking(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK));
+        setLastSent(await SecureStore.getItemAsync("traksyla_gps_last_sent"));
+        setLastError(await SecureStore.getItemAsync("traksyla_gps_last_error"));
+        const fg = await Location.getForegroundPermissionsAsync();
+        setPermission(fg.granted ? "Autorisation accordée" : "Autorisation requise");
+      } catch (e) {
+        setLastError(e instanceof Error ? e.message : "Erreur de lecture de la configuration.");
+        setPermission("Vérifiez les autorisations GPS");
       }
-      setTracking(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK));
-      setLastSent(await SecureStore.getItemAsync("traksyla_gps_last_sent"));
-      setLastError(await SecureStore.getItemAsync("traksyla_gps_last_error"));
-      const fg = await Location.getForegroundPermissionsAsync();
-      setPermission(fg.granted ? "Autorisation accordée" : "Autorisation requise");
     })();
   }, []);
 
@@ -127,7 +134,7 @@ export default function App() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.logo}><Text style={styles.logoText}>T</Text></View>
+          <View style={styles.logo}><View style={styles.logoPin}><View style={styles.logoPinCore} /></View><Text style={styles.logoText}>T</Text></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.brand}>TRAKSYLA <Text style={styles.orange}>GPS</Text></Text>
             <Text style={styles.subtitle}>Mobile GPS Tracker</Text>
@@ -188,8 +195,10 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#090d16" },
   container: { padding: 20, paddingTop: 30, paddingBottom: 40, gap: 16 },
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
-  logo: { width: 46, height: 46, borderRadius: 14, backgroundColor: "#f97316", alignItems: "center", justifyContent: "center" },
-  logoText: { color: "#fff", fontSize: 27, fontWeight: "900" },
+  logo: { width: 50, height: 50, borderRadius: 16, backgroundColor: "#10213d", borderWidth: 1, borderColor: "#28466f", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  logoPin: { position: "absolute", width: 19, height: 23, borderRadius: 12, backgroundColor: "#f97316", top: 5, right: 5, alignItems: "center", justifyContent: "center", transform: [{ rotate: "12deg" }] },
+  logoPinCore: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#fff" },
+  logoText: { color: "#fff", fontSize: 29, fontWeight: "900", marginTop: 4, marginRight: 8 },
   brand: { color: "#f8fafc", fontSize: 19, fontWeight: "900", letterSpacing: 1 },
   orange: { color: "#fb923c" },
   subtitle: { color: "#94a3b8", fontSize: 12, marginTop: 2 },
