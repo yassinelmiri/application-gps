@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable,
+  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StatusBar,
   SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View
 } from "react-native";
 import * as Location from "expo-location";
-import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
 import { loadConfig, saveConfig, startGpsTracking, stopGpsTracking, transmitLocation, GPS_TASK, TrackerConfig } from "./src/gps";
 
