@@ -5,6 +5,7 @@ import * as TaskManager from "expo-task-manager";
 export const GPS_TASK = "TRAKSYLA_BACKGROUND_GPS";
 const CONFIG_KEY = "traksyla_tracker_config_v1";
 const QUEUE_KEY = "traksyla_pending_positions_v1";
+const LAST_SEND_KEY = "traksyla_last_send_v1";
 
 export type TrackerConfig = {
   apiUrl: string;
@@ -84,9 +85,14 @@ export async function transmitLocation(location: Location.LocationObject) {
   await flushQueue(config);
   try {
     await postPoint(config, point);
-  } catch {
-    await queuePoint(point);
-    throw new Error("Position enregistrée hors ligne. Envoi en attente du réseau.");
+    await SecureStore.setItemAsync(LAST_SEND_KEY, new Date().toISOString());
+    return true;
+  } catch (error) {
+    if (error instanceof TypeError) {
+      await queuePoint(point);
+      return false;
+    }
+    throw error;
   }
 }
 
