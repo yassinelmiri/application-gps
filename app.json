@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "TRAKSYLA GPS",
+    "slug": "traksyla-gps-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "traksyla-gps",
+    "android": {
+      "package": "com.traksyla.gpsmobile",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "WAKE_LOCK"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "TRAKSYLA GPS utilise votre position pour transmettre les trajets et la position du véhicule, même lorsque l'application est en arrière-plan.",
+          "locationAlwaysPermission": "Autoriser TRAKSYLA GPS à transmettre la position en arrière-plan.",
+          "locationWhenInUsePermission": "Autoriser TRAKSYLA GPS à transmettre la position du véhicule.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
