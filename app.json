@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "TRAKSYLA GPS",
+    "slug": "traksyla-gps-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "traksyla-gps",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.traksyla.gpstracker",
+      "versionCode": 1,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "WAKE_LOCK",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "edgeToEdgeEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.traksyla.gpstracker",
+      "supportsTablet": false
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "TRAKSYLA utilise votre position pour transmettre le suivi GPS de votre véhicule, même lorsque l'application est en arrière-plan.",
+          "locationWhenInUsePermission": "TRAKSYLA utilise votre position pour suivre votre véhicule.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "extra": {
+      "apiBaseUrl": "https://gps-seven-mauve.vercel.app"
+    }
+  }
+}
