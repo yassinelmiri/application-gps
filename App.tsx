@@ -66,10 +66,10 @@ export default function App() {
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       setLastPosition(position);
       setAccuracy(position.coords.accuracy == null ? "Précision GPS active" : `±${Math.round(position.coords.accuracy)} m`);
-      await transmitLocation(position);
+      const sent = await transmitLocation(position);
       await startGpsTracking();
       setTracking(true);
-      Alert.alert("TRAKSYLA GPS", "Suivi démarré. Les positions seront envoyées automatiquement.");
+      Alert.alert("TRAKSYLA GPS", sent ? "Suivi démarré. Les positions seront envoyées automatiquement." : "Suivi démarré hors ligne. Les positions seront envoyées dès le retour du réseau.");
     } catch (error) {
       Alert.alert("Impossible de démarrer", error instanceof Error ? error.message : "Erreur inconnue.");
     } finally { setBusy(false); }
@@ -87,7 +87,8 @@ export default function App() {
     try {
       await persist();
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      await transmitLocation(position);
+      const sent = await transmitLocation(position);
+      if (!sent) throw new Error("Pas de connexion au serveur. La position est conservée et sera renvoyée automatiquement.");
       const stamp = new Date().toISOString();
       await SecureStore.setItemAsync(LAST_SEND_KEY, stamp);
       setLastSend(new Date(stamp).toLocaleString());
@@ -98,6 +99,18 @@ export default function App() {
       Alert.alert("Échec de connexion", error instanceof Error ? error.message : "Vérifiez l'IMEI et le token.");
     } finally { setBusy(false); }
   }
+
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      const sent = await SecureStore.getItemAsync(LAST_SEND_KEY);
+      if (sent) setLastSend(new Date(sent).toLocaleString());
+      if (tracking) {
+        const position = await Location.getLastKnownPositionAsync();
+        if (position) setLastPosition(position);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [tracking]);
 
   return (
     <SafeAreaView style={styles.safe}>
