@@ -34,11 +34,24 @@ npm install -g eas-cli
 eas login
 eas build:configure
 ```
-Après configuration, EAS ajoute le projectId dans app.json. Lancer ensuite :
+Associer le dépôt à un projet Expo (cette étape crée/renseigne le projectId) :
 ```bash
-eas build --platform android --profile preview
+eas init
+```
+Vérifier d'abord que le bundle Android se génère sans erreur :
+```bash
+npm run bundle:android
+npm run typecheck
+```
+Puis générer l'APK autonome (ne nécessite pas Metro sur le téléphone) :
+```bash
+eas build --platform android --profile preview --clear-cache
 ```
 Le profil `preview` génère un APK installable. Le build cloud nécessite une connexion Expo/EAS et ne peut pas être lancé sans autorisation de build.
 
 ## Limites matérielles
 Le téléphone fournit position, vitesse GPS estimée, cap et horodatage. Le carburant et le kilométrage peuvent être saisis manuellement. Le niveau réel de carburant, le kilométrage ECU, le régime moteur et l'état du moteur nécessitent un traceur/boîtier OBD compatible.
+
+
+## Erreur « Unable to load script » sur Android
+Cette erreur apparaît généralement lorsqu'une version de développement cherche Metro sur le réseau. Pour un usage normal, installer uniquement l'APK produit par le profil `preview` ci-dessus. Ne pas installer une build de développement et ne pas lancer l'application via `expo start` pour tester l'APK autonome.
