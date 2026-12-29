@@ -7,7 +7,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
-    "eas:apk": "eas build --platform android --profile preview"
+    "eas:apk": "eas build --platform android --profile preview",
+    "bundle:android": "expo export --platform android"
   },
   "dependencies": {
     "expo": "~54.0.0",
