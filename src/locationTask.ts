@@ -8,7 +8,10 @@ type Settings = {
   apiUrl: string;
   imei: string;
   token: string;
-  sendIntervalSeconds: number;\n  fuelLevelPct?: number;\n  fuelLiters?: number;\n  odometerKm?: number;
+  sendIntervalSeconds: number;
+  fuelLevelPct?: number;
+  fuelLiters?: number;
+  odometerKm?: number;
 };
 
 TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
@@ -28,7 +31,10 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
       longitude: coords.longitude,
       speed_kmh: Math.max(0, (coords.speed ?? 0) * 3.6),
       heading: coords.heading == null || coords.heading < 0 ? undefined : coords.heading,
-      recorded_at: new Date(latest.timestamp).toISOString(),\n      fuel_level_pct: settings.fuelLevelPct,\n      fuel_liters: settings.fuelLiters,\n      odometer_km: settings.odometerKm
+      recorded_at: new Date(latest.timestamp).toISOString(),
+      fuel_level_pct: settings.fuelLevelPct,
+      fuel_liters: settings.fuelLiters,
+      odometer_km: settings.odometerKm
     };
 
     const response = await fetch(settings.apiUrl, {
