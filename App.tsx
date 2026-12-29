@@ -15,7 +15,10 @@ export default function App() {
   const [apiUrl, setApiUrl] = useState(DEFAULT_API);
   const [imei, setImei] = useState("");
   const [token, setToken] = useState("");
-  const [interval, setInterval] = useState("15");\n  const [fuelPct, setFuelPct] = useState("");\n  const [fuelLiters, setFuelLiters] = useState("");\n  const [odometer, setOdometer] = useState("");
+  const [interval, setInterval] = useState("15");
+  const [fuelPct, setFuelPct] = useState("");
+  const [fuelLiters, setFuelLiters] = useState("");
+  const [odometer, setOdometer] = useState("");
   const [tracking, setTracking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
@@ -28,7 +31,10 @@ export default function App() {
       if (raw) {
         const s = JSON.parse(raw) as Settings;
         setApiUrl(s.apiUrl); setImei(s.imei); setToken(s.token);
-        setInterval(String(s.sendIntervalSeconds ?? 15));\n        setFuelPct(s.fuelLevelPct == null ? "" : String(s.fuelLevelPct));\n        setFuelLiters(s.fuelLiters == null ? "" : String(s.fuelLiters));\n        setOdometer(s.odometerKm == null ? "" : String(s.odometerKm));
+        setInterval(String(s.sendIntervalSeconds ?? 15));
+        setFuelPct(s.fuelLevelPct == null ? "" : String(s.fuelLevelPct));
+        setFuelLiters(s.fuelLiters == null ? "" : String(s.fuelLiters));
+        setOdometer(s.odometerKm == null ? "" : String(s.odometerKm));
       }
       setTracking(await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK));
       setLastSent(await SecureStore.getItemAsync("traksyla_gps_last_sent"));
@@ -53,7 +59,8 @@ export default function App() {
       Alert.alert("Token invalide", "Collez le token d'ingestion généré dans Gestion des appareils GPS.");
       return false;
     }
-    const settings: Settings = { apiUrl: cleanUrl, imei: imei.trim(), token: token.trim(), sendIntervalSeconds: seconds, fuelLevelPct: fuelPct.trim() === "" ? undefined : Number(fuelPct), fuelLiters: fuelLiters.trim() === "" ? undefined : Number(fuelLiters), odometerKm: odometer.trim() === "" ? undefined : Number(odometer) };\n    if ((settings.fuelLevelPct !== undefined && (settings.fuelLevelPct < 0 || settings.fuelLevelPct > 100)) || (settings.fuelLiters !== undefined && (settings.fuelLiters < 0 || settings.fuelLiters > 10000)) || (settings.odometerKm !== undefined && (settings.odometerKm < 0 || settings.odometerKm > 10000000))) { Alert.alert("Valeur invalide", "Vérifiez le carburant et le kilométrage."); return false; }
+    const settings: Settings = { apiUrl: cleanUrl, imei: imei.trim(), token: token.trim(), sendIntervalSeconds: seconds, fuelLevelPct: fuelPct.trim() === "" ? undefined : Number(fuelPct), fuelLiters: fuelLiters.trim() === "" ? undefined : Number(fuelLiters), odometerKm: odometer.trim() === "" ? undefined : Number(odometer) };
+    if ((settings.fuelLevelPct !== undefined && (settings.fuelLevelPct < 0 || settings.fuelLevelPct > 100)) || (settings.fuelLiters !== undefined && (settings.fuelLiters < 0 || settings.fuelLiters > 10000)) || (settings.odometerKm !== undefined && (settings.odometerKm < 0 || settings.odometerKm > 10000000))) { Alert.alert("Valeur invalide", "Vérifiez le carburant et le kilométrage."); return false; }
     await SecureStore.setItemAsync("traksyla_gps_settings", JSON.stringify(settings));
     setInterval(String(seconds));
     return true;
@@ -148,7 +155,13 @@ export default function App() {
           <TextInput value={token} onChangeText={setToken} secureTextEntry autoCapitalize="none" style={styles.input} placeholder="Coller le token généré dans TRAKSYLA" placeholderTextColor="#64748b" />
           <Text style={styles.label}>Intervalle d'envoi (secondes)</Text>
           <TextInput value={interval} onChangeText={setInterval} keyboardType="number-pad" style={styles.input} />
-          <Text style={styles.label}>Carburant (optionnel, saisie manuelle %)</Text>\n          <TextInput value={fuelPct} onChangeText={setFuelPct} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 65" placeholderTextColor="#64748b" />\n          <Text style={styles.label}>Carburant (litres, optionnel)</Text>\n          <TextInput value={fuelLiters} onChangeText={setFuelLiters} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 42" placeholderTextColor="#64748b" />\n          <Text style={styles.label}>Kilométrage compteur (optionnel)</Text>\n          <TextInput value={odometer} onChangeText={setOdometer} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 125400" placeholderTextColor="#64748b" />\n          <Text style={styles.hint}>Minimum 5 secondes. Les valeurs carburant et compteur saisies ici sont envoyées avec chaque position jusqu’à modification.</Text>
+          <Text style={styles.label}>Carburant (optionnel, saisie manuelle %)</Text>
+          <TextInput value={fuelPct} onChangeText={setFuelPct} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 65" placeholderTextColor="#64748b" />
+          <Text style={styles.label}>Carburant (litres, optionnel)</Text>
+          <TextInput value={fuelLiters} onChangeText={setFuelLiters} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 42" placeholderTextColor="#64748b" />
+          <Text style={styles.label}>Kilométrage compteur (optionnel)</Text>
+          <TextInput value={odometer} onChangeText={setOdometer} keyboardType="decimal-pad" style={styles.input} placeholder="Ex. 125400" placeholderTextColor="#64748b" />
+          <Text style={styles.hint}>Minimum 5 secondes. Les valeurs carburant et compteur saisies ici sont envoyées avec chaque position jusqu’à modification.</Text>
           <TouchableOpacity style={styles.saveButton} onPress={async () => { if (await saveSettings()) Alert.alert("Enregistré", "Configuration sécurisée sur ce téléphone."); }}>
             <Text style={styles.saveText}>Enregistrer la configuration</Text>
           </TouchableOpacity>
